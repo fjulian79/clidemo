@@ -79,7 +79,8 @@ int8_t TelnetServer::begin(void)
     }
 
     ms = millis() - start;
-    Serial.printf("%s (%ums)\n", WiFi.localIP().toString().c_str(), ms);
+    Serial.printf("%s (%lums)\n", WiFi.localIP().toString().c_str(),
+        (unsigned long) ms);
     randomSeed(micros()); 
     
     tsrvGlobal::telnetServer.begin();
@@ -117,14 +118,14 @@ void TelnetServer::loop(void)
         if (state == idle)
         {
             tsrvGlobal::telnetClient = 
-                tsrvGlobal::telnetServer.available();
+                tsrvGlobal::telnetServer.accept();
             Serial.printf("Telnet-Client %s connected.\n", 
                 tsrvGlobal::telnetClient.remoteIP().toString().c_str());
             state = connecting;
         }
         else
         {
-            WiFiClient newClient = tsrvGlobal::telnetServer.available();
+            WiFiClient newClient = tsrvGlobal::telnetServer.accept();
             Serial.printf("Telnet-Client %s connected, rejecting %s.\n", 
                 tsrvGlobal::telnetClient.remoteIP().toString().c_str(),
                 newClient.remoteIP().toString().c_str());

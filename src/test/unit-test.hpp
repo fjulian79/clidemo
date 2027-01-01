@@ -76,7 +76,8 @@ class TestRun {
 
         void summary(Stream& ioStream) const {
             uint32_t total = passed + failed;
-            ioStream.printf("\nResult: %d/%d passed%s\n\n", passed, total,
+            ioStream.printf("\nResult: %lu/%lu passed%s\n\n",
+                (unsigned long) passed, (unsigned long) total,
                 failed == 0 ? " -- all good!" : " -- FAILURES detected!");
         }
 
