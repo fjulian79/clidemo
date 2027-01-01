@@ -1,7 +1,7 @@
 /*
  * clidemo, a example and test bench for my command line library libcli.
  *
- * Copyright (C) 2026 Julian Friedrich
+ * Copyright (C) 2027 Julian Friedrich
  *
  * This file is licensed under the MIT License, see LICENSE.txt for
  * details.

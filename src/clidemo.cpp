@@ -1,7 +1,7 @@
 /*
  * clidemo, a example and test bench for my command line library libcli.
  *
- * Copyright (C) 2026 Julian Friedrich
+ * Copyright (C) 2027 Julian Friedrich
  *
  * This file is licensed under the MIT License, see LICENSE.txt for
  * details.
@@ -90,7 +90,7 @@ Task serialTask(10);
  * @brief Used to print version information.
  */
 CLI_COMMAND(ver, "shows version information\n") {
-    ioStream.printf("\n%s %s, Copyright (C) 2026 Julian Friedrich\n",
+    ioStream.printf("\n%s %s, Copyright (C) 2027 Julian Friedrich\n",
             VERSION_PROJECT, VERSION_GIT_SHORT);
     ioStream.printf("Build:           %s, %s\n", __DATE__, __TIME__);
     ioStream.printf("Git Repo:        %s\n", VERSION_GIT_REMOTE_ORIGIN);
