@@ -3,18 +3,10 @@
  *
  * Copyright (C) 2026 Julian Friedrich
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * This file is licensed under the MIT License, see LICENSE.txt for
+ * details.
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * SPDX-License-Identifier: MIT
  *
  * This project is hosted on GitHub:
  *   https://github.com/fjulian79/clidemo
@@ -98,16 +90,14 @@ Task serialTask(10);
  * @brief Used to print version information.
  */
 CLI_COMMAND(ver) {
-    ioStream.printf("\n%s %s, Copyright (C) 2025 Julian Friedrich\n",
+    ioStream.printf("\n%s %s, Copyright (C) 2026 Julian Friedrich\n",
             VERSION_PROJECT, VERSION_GIT_SHORT);
     ioStream.printf("Build:           %s, %s\n", __DATE__, __TIME__);
     ioStream.printf("Git Repo:        %s\n", VERSION_GIT_REMOTE_ORIGIN);
     ioStream.printf("Revision:        %s\n", VERSION_GIT_LONG);
     ioStream.printf("libCli Version:  %s\n", CLI_VERSION);
     ioStream.printf("\n");
-    ioStream.printf("This program comes with ABSOLUTELY NO WARRANTY. This is free software, \n");
-    ioStream.printf("and you are welcome to redistribute it under certain conditions.\n");
-    ioStream.printf("See GPL v3 licence at https://www.gnu.org/licenses/ for details.\n\n");
+    ioStream.printf("Published under the MIT License, see LICENSE.txt for details.\n\n");
 
     return 0;
 }

@@ -125,7 +125,8 @@ Lib Cli Infos:
 ```
 
 ## License
-This library is licensed under GPL-3.0.
+This project is licensed under the MIT License, see [LICENSE.txt](LICENSE.txt).
+Versions up to 4.4.0 remain licensed under GPL-3.0.
 
 ## Author
 Developed by **Julian Friedrich**. For contributions or issues, visit the [GitHub repository](https://github.com/fjulian79/clidemo).
