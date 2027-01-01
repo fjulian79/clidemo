@@ -36,15 +36,15 @@ namespace tsrvGlobal
     Cli telnetCli;
 }
 
-void TelnetServer::wifiSetup(char* ssid, char* passwd)
+void TelnetServer::wifiSetup(const char* ssid, const char* passwd)
 {
-    strncpy(this->ssid, ssid, sizeof(this->ssid));
-    strncpy(this->passwd, passwd, sizeof(this->passwd));
+    snprintf(this->ssid, sizeof(this->ssid), "%s", ssid);
+    snprintf(this->passwd, sizeof(this->passwd), "%s", passwd);
 }
 
 int8_t TelnetServer::begin(void)
 {
-    const uint8_t timeout_sec = 5;
+    const uint8_t timeout_sec = 10;
     uint32_t start = 0;
     uint32_t ms = 0;
 
@@ -66,6 +66,9 @@ int8_t TelnetServer::begin(void)
         if(ms > (timeout_sec * 1000))
         {
             Serial.printf("Timeout(%u sec)\n", timeout_sec);
+            /* Otherwise it keeps trying in the background and the next
+             * WiFi.begin() fails */
+            WiFi.disconnect();
             return -1;
         }
     }
@@ -154,7 +157,7 @@ void TelnetServer::loop(void)
 
 #else
 
-void TelnetServer::wifiSetup(char* ssid, char* passwd)
+void TelnetServer::wifiSetup(const char* ssid, const char* passwd)
 {
     // nothing to do
 }   

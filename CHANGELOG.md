@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Updated to libCli v5.0.0. The `help` command is the one of libCli now, invalid arguments print the help text of the command
 - Telnet uses the telnet mode of libCli, so the command history and the tab completion work
+- `telnet begin` asks for the WiFi password and shows dots only. Before, it was an argument, readable on the terminal and stored in the command history
 - `test` without an argument only lists the available tests
 - The license changed from GPL-3.0 to MIT. Versions up to 4.4.0 remain licensed under GPL-3.0
 - All environments use the latest platforms, an older one which is installed already is not used anymore. The ESP32-C6 uses the official platform instead of pioarduino
@@ -21,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The LED of the ESP-01S
+- WiFi passwords with more than 31 characters were truncated
+- `telnet begin` failed until the next reset if the WiFi connection timed out before, the timeout is 10 instead of 5 seconds now
 - The environment `lolin_d32` on case sensitive file systems
 - Compiler warnings
 - `args` crashed on STM32 and `info` showed `zu` instead of the number of commands

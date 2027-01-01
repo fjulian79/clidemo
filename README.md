@@ -83,10 +83,12 @@ led b    makes it blink
 ### Telnet
 
 On the ESP32 the CLI is available via telnet as well. Start the server on the serial
-console, it prints the IP address to connect to:
+console. It asks for the password of the WiFi, so it is neither visible nor stored in
+the command history, and prints the IP address to connect to:
 
 ```
-cliDemo$ telnet begin <ssid> <password>
+cliDemo$ telnet begin <ssid>
+Password: ........
 ```
 
 Telnet is not encrypted and there is no password, only use it in trusted networks.

@@ -36,6 +36,13 @@ class TelnetServer
     public:
 
         /**
+         * @brief Buffer sizes including the terminator. A SSID has up to 32
+         * characters, a WPA password up to 63 or 64 if it is a hex key.
+         */
+        static const size_t ssidSize = 33;
+        static const size_t passwdSize = 65;
+
+        /**
          * @brief Constructor does nothing special.
          */
         TelnetServer(void)
@@ -50,7 +57,7 @@ class TelnetServer
          * @param ssid   The SSID of the WiFi network.
          * @param passwd The password of the WiFi network.
          */
-        void wifiSetup(char* ssid, char* passwd);
+        void wifiSetup(const char* ssid, const char* passwd);
         
         /**
          * @brief Starts the telnet server.
@@ -83,12 +90,12 @@ class TelnetServer
         /**
          * @brief The SSID of the WiFi network.
          */
-        char ssid[32];
+        char ssid[ssidSize];
 
         /**
          * @brief The password of the WiFi network.
          */
-        char passwd[32];
+        char passwd[passwdSize];
         
         /**
          * @brief Internal state of the telnet server.

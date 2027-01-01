@@ -314,15 +314,96 @@ CLI_COMMAND(reset, "resets the CPU\n") {
 }
 
 /**
+ * @brief Asks for a password, only a dot is shown for each character.
+ *
+ * Shows how a command reads input itself. What is read here is neither echoed
+ * nor stored in the command history, unlike the arguments of a command. Enter
+ * is always a single CR, the CliStream takes care of that.
+ *
+ * Nothing else is done while waiting, therefore it gives up if no key is
+ * pressed for a while, e.g. because the terminal has been disconnected.
+ *
+ * @param ioStream  The stream of the command.
+ * @param pBuf      The buffer for the password, always terminated.
+ * @param size      The size of the buffer.
+ *
+ * @return true if it has been confirmed by Enter, false if it has been aborted
+ *         by Ctrl+C or the timeout.
+ */
+bool readPassword(CliStream &ioStream, char *pBuf, size_t size) {
+    const uint32_t timeout_ms = 30000;
+    uint32_t lastKey = millis();
+    size_t len = 0;
+
+    ioStream.print("Password: ");
+
+    while (millis() - lastKey < timeout_ms) {
+        if (!ioStream.available()) {
+            delay(1);
+            continue;
+        }
+
+        char c = ioStream.read();
+        lastKey = millis();
+
+        if (c == '\r') {
+            pBuf[len] = '\0';
+            ioStream.print("\n");
+            return true;
+        } else if (c == 0x03) {
+            /* Ctrl+C */
+            break;
+        } else if (c == '\b' || c == 0x7F) {
+            if (len > 0) {
+                len--;
+                ioStream.print("\b \b");
+            }
+        } else if (c == 0x1B) {
+            /* A cursor key or the like, e.g. ESC [ A. Wait for the rest of the
+             * sequence and ignore it, it ends with a byte from 0x40 on */
+            delay(10);
+            int next = ioStream.read();
+            if (next == '[' || next == 'O') {
+                do {
+                    next = ioStream.read();
+                } while (next != -1 && next < 0x40);
+            }
+        } else if (c >= 0x20 && c < 0x7F) {
+            if (len < size - 1) {
+                pBuf[len++] = c;
+                ioStream.print(".");
+            } else {
+                ioStream.print("\a");
+            }
+        }
+    }
+
+    memset(pBuf, 0, size);
+    ioStream.print("\nAborted\n");
+    return false;
+}
+
+/**
  * @brief Used to control the telnet server.
  */
 CLI_COMMAND(telnet,
     "controls the telnet server, ESP32 only\n"
     "\n"
-    "telnet begin ssid password    connects to the WiFi and starts it\n"
-    "telnet info                   shows the status\n") {
-    if (argc == 3 && strcmp(argv[0], "begin") == 0) {
-        telnetServer.wifiSetup((char*) argv[1], (char*) argv[2]);
+    "telnet begin ssid    asks for the password, connects to the WiFi and\n"
+    "                     starts the server\n"
+    "telnet info          shows the status\n") {
+    if (argc == 2 && strcmp(argv[0], "begin") == 0) {
+        #if HAS_WIFI_SUPPORT
+        char password[TelnetServer::passwdSize];
+
+        if (!readPassword(ioStream, password, sizeof(password))) {
+            return -1;
+        }
+
+        telnetServer.wifiSetup(argv[1], password);
+        memset(password, 0, sizeof(password));
+        #endif
+
         telnetServer.begin();
         return 0;
     }
