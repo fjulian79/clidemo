@@ -89,7 +89,7 @@ Task serialTask(10);
 /**
  * @brief Used to print version information.
  */
-CLI_COMMAND(ver) {
+CLI_COMMAND(ver, "shows version information\n") {
     ioStream.printf("\n%s %s, Copyright (C) 2026 Julian Friedrich\n",
             VERSION_PROJECT, VERSION_GIT_SHORT);
     ioStream.printf("Build:           %s, %s\n", __DATE__, __TIME__);
@@ -104,11 +104,15 @@ CLI_COMMAND(ver) {
 
 /**
  * @brief Used to control the on board led
- * @arg   mode  0|1|b
  */
-CLI_COMMAND(led) {
+CLI_COMMAND(led,
+    "controls the on board led\n"
+    "\n"
+    "led 0    turns it off\n"
+    "led 1    turns it on\n"
+    "led b    makes it blink\n") {
 	if (argc != 1) {
-		return -1;
+		return CLI_USAGE;
 	}
 
 	if (*argv[0] == '0') {
@@ -119,6 +123,8 @@ CLI_COMMAND(led) {
 		digitalWrite(LED_BUILTIN, 1);
 	} else if (*argv[0] == 'b') {
 		ledMode = LED_BLINK;
+	} else {
+		return CLI_USAGE;
 	}
 
 	return 0;
@@ -129,7 +135,7 @@ CLI_COMMAND(led) {
  * Does the same as "led 1", but is used to test command completion and command 
  * listing.
  */
-CLI_COMMAND(led_on){
+CLI_COMMAND(led_on, "turns the led on, same as led 1\n") {
     ledMode = LED_STATIC;
     digitalWrite(LED_BUILTIN, 1);
     return 0;
@@ -140,7 +146,7 @@ CLI_COMMAND(led_on){
  * Does the same as "led 0", but is used to test command completion and command
  * listing.
  */
-CLI_COMMAND(led_off){
+CLI_COMMAND(led_off, "turns the led off, same as led 0\n") {
     ledMode = LED_STATIC;
     digitalWrite(LED_BUILTIN, 0);
     return 0;
@@ -151,7 +157,7 @@ CLI_COMMAND(led_off){
  * Does the same as "led b", but is used to test command completion and command
  * listing.
  */
-CLI_COMMAND(led_blink){
+CLI_COMMAND(led_blink, "makes the led blink, same as led b\n") {
     ledMode = LED_BLINK;
     return 0;
 }
@@ -162,7 +168,7 @@ CLI_COMMAND(led_blink){
  * if all commands are properly registered. Can also be used to check completion
  * as it shares the leading l with the led command and its friends.
  */
-CLI_COMMAND(list) {
+CLI_COMMAND(list, "lists the names of all registered commands\n") {
     cliCmd_t *pCmdTab = CliCommand::getTable();
     size_t cmdCnt = CliCommand::getCmdCnt();
 
@@ -179,7 +185,7 @@ CLI_COMMAND(list) {
 /**
  * @brief Prints infos on lib cli
  */
-CLI_COMMAND(info) {
+CLI_COMMAND(info, "shows the libCli configuration\n") {
     #if HAS_WIFI_SUPPORT
     telnetServer.info(ioStream);
     #endif
@@ -209,9 +215,12 @@ CLI_COMMAND(info) {
 
 /**
  * @brief Used to test errors in a command.
- * @arg   ret return value of the command
  */
-CLI_COMMAND(err) {
+CLI_COMMAND(err,
+    "tests the return value of a command\n"
+    "\n"
+    "err        returns -1\n"
+    "err n      returns n, -127 is CLI_USAGE and prints this text\n") {
     int16_t val = -1;
 
     if (argc > 0) {
@@ -224,9 +233,11 @@ CLI_COMMAND(err) {
 
 /**
  * @brief Prints all provided arguments.
- * @arg   [args] Optional list of arguments.
  */
-CLI_COMMAND(args) {
+CLI_COMMAND(args,
+    "shows how arguments are parsed\n"
+    "\n"
+    "args [arg ...]    use quotes for an argument with spaces\n") {
     ioStream.printf("Recognized arguments:\n");
     for(size_t i = 0; i < argc; i++) {
         /* No %zu for size_t, the printf of the STM32 core does not know it */
@@ -238,13 +249,15 @@ CLI_COMMAND(args) {
 
 /**
  * @brief Used to change the echo mode of libcli
- * @arg   mode on|off
  */
-CLI_COMMAND(echo) {
+CLI_COMMAND(echo,
+    "turns the echo of the serial console on or off\n"
+    "\n"
+    "echo on|off\n") {
     bool state = true;
 
     if(argc != 1) {
-        return -1;
+        return CLI_USAGE;
     }
 
     if(strcmp(argv[0],"on") == 0) {
@@ -252,7 +265,7 @@ CLI_COMMAND(echo) {
     } else if(strcmp(argv[0],"off") == 0) {
         state = false;
     } else{
-        return -2;
+        return CLI_USAGE;
     }
 
     cli.setEcho(state);
@@ -264,7 +277,7 @@ CLI_COMMAND(echo) {
 /**
  * @brief Rings the bell in the host terminal.
  */
-CLI_COMMAND(bell) {
+CLI_COMMAND(bell, "rings the bell of the serial console\n") {
     cli.sendBell();
     ioStream.printf("Sent a bell cmd\n");
 
@@ -273,8 +286,9 @@ CLI_COMMAND(bell) {
 
 /**
  * @brief Trigger a CPU reset.
+ * Thanks to the help text "reset -h" does not reset the CPU.
  */
-CLI_COMMAND(reset) {
+CLI_COMMAND(reset, "resets the CPU\n") {
     ioStream.printf("Resetting the CPU ...\n");
     delay(100);
 
@@ -299,7 +313,14 @@ CLI_COMMAND(reset) {
     return 0;
 }
 
-CLI_COMMAND(telnet) {
+/**
+ * @brief Used to control the telnet server.
+ */
+CLI_COMMAND(telnet,
+    "controls the telnet server, ESP32 only\n"
+    "\n"
+    "telnet begin ssid password    connects to the WiFi and starts it\n"
+    "telnet info                   shows the status\n") {
     if (argc == 3 && strcmp(argv[0], "begin") == 0) {
         telnetServer.wifiSetup((char*) argv[1], (char*) argv[2]);
         telnetServer.begin();
@@ -312,39 +333,13 @@ CLI_COMMAND(telnet) {
         return 0;
     }
 
-    return -1;
-}
-
-/**
- * @brief Print's the help text.
- */
-CLI_COMMAND(help) {
-    ioStream.printf("Available commands:\n");
-    ioStream.printf("  help                         Show this help\n");
-    ioStream.printf("  ver                          Show version information\n");
-    ioStream.printf("  info                         Show libCli configuration\n");
-    ioStream.printf("  list                         List all registered commands\n");
-    ioStream.printf("\nLED Control:\n");
-    ioStream.printf("  led <0|1|b>                  Control LED (0=off, 1=on, b=blink)\n");
-    ioStream.printf("\nNetwork:\n");
-    ioStream.printf("  telnet begin <ssid> <pass>   Start telnet server on supported platforms\n");
-    ioStream.printf("  telnet info                  Show telnet status on supported platforms\n");
-    ioStream.printf("\nSystem:\n");
-    ioStream.printf("  echo <on|off>                Toggle command echo\n");
-    ioStream.printf("  reset                        Reset CPU\n");
-    ioStream.printf("\nTesting/Debug:\n");
-    ioStream.printf("  test <name|all>              Run unit tests\n");
-    ioStream.printf("  args [...]                   Show argument parsing\n");
-    ioStream.printf("  err <n>                      Test error return codes\n");
-    ioStream.printf("  bell                         Ring terminal bell\n");
-    ioStream.printf("\n");
-
-    return 0;
+    return CLI_USAGE;
 }
 
 /**
  * @brief Dummy commands to check the command listing and command completion 
- * functionality.
+ * functionality. They have no help text on purpose, the help command only
+ * shows their name.
  */
 DUMMY_CMD(dummy);
 DUMMY_CMD(dummy_2);
@@ -422,7 +417,7 @@ void handleSerial(uint32_t now) {
 
     if (serial_state == connected) {
         Serial.println();
-        cmd_ver(Serial, 0, 0);
+        CliCommand::exec(Serial, "ver", nullptr, 0);
         Serial.printf(
             "Use the 'help' command to get a list of available commands.\n\n");
         cli.begin();

@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Help texts for all commands, except for the dummy commands
+- Environment `rpipico2-arm` for the Raspberry Pi Pico 2. The one for its RISC-V cores is prepared but disabled, as the current toolchain is broken
+
+### Changed
+- Updated to libCli v5.0.0. The `help` command is the one of libCli now, invalid arguments print the help text of the command
+- Telnet uses the telnet mode of libCli, so the command history and the tab completion work
+- `test` without an argument only lists the available tests
+- The license changed from GPL-3.0 to MIT. Versions up to 4.4.0 remain licensed under GPL-3.0
+- All environments use the latest platforms, an older one which is installed already is not used anymore. The ESP32-C6 uses the official platform instead of pioarduino
+- Renamed the environment `pico` to `rpipico`
+
+### Fixed
+- The LED of the ESP-01S
+- The environment `lolin_d32` on case sensitive file systems
+- Compiler warnings
+- `args` crashed on STM32 and `info` showed `zu` instead of the number of commands
+
 ## [4.1.0] - 2026-03-07
 
 ### Added

@@ -77,7 +77,6 @@ int8_t TelnetServer::begin(void)
     
     tsrvGlobal::telnetServer.begin();
     tsrvGlobal::telnetServer.setNoDelay(true);
-    tsrvGlobal::telnetCli.setEcho(false);
     Serial.println("Telnet-Server started");
 
     return 0;   
@@ -127,13 +126,15 @@ void TelnetServer::loop(void)
 
     if(state == connecting)
     {
-        tsrvGlobal::telnetClient.print("\033c");
-        CliCommand::exec(tsrvGlobal::telnetClient, "ver", 0, 0);
-        tsrvGlobal::telnetClient.printf("Info: This telent session operates in Line Mode.\n");
-        tsrvGlobal::telnetClient.printf("      Input is processed upon pressing Enter.\n");
-        tsrvGlobal::telnetClient.printf("\n");
-        tsrvGlobal::telnetClient.printf("Use the 'help' command to get a list of available commands.\n\n");
-        tsrvGlobal::telnetCli.begin(&tsrvGlobal::telnetClient);
+        /* In telnet mode libCli switches the client to character mode, so the
+         * history and the tab completion work as on Serial. The welcome message
+         * is printed via the stream of the CLI, it translates the new lines. */
+        tsrvGlobal::telnetCli.begin(&tsrvGlobal::telnetClient, CliStream::telnet);
+        CliStream &ioStream = *tsrvGlobal::telnetCli.getStream();
+        ioStream.print("\033c");
+        CliCommand::exec(ioStream, "ver", nullptr, 0);
+        ioStream.printf("Use the 'help' command to get a list of available commands.\n\n");
+        tsrvGlobal::telnetCli.reset();
         state = connected;
     }
 

@@ -32,20 +32,29 @@ unittest_t unittestTab[] = {
  * You will not need to touch this, add new tests to the table above and
  * implement them in separate files like src/test/test-history.cpp
  */
-CLI_COMMAND(test){
+CLI_COMMAND(test,
+    "runs the unit tests\n"
+    "\n"
+    "test         lists the available tests\n"
+    "test name    runs a single test\n"
+    "test all     runs all tests\n") {
     TestRun testRun;
 
-    CliCommand::exec(ioStream, "info", nullptr, 0);
+    if (argc > 1) {
+        return CLI_USAGE;
+    }
 
-    ioStream.printf("Running unit tests ...\n\n");
-    if (argc != 1) {
-        ioStream.printf("Usage: test [testname]\n");
+    if (argc == 0) {
         ioStream.printf("Available tests:\n");
         for (size_t i = 0; unittestTab[i].name != nullptr; i++) {
             ioStream.printf("  %s\n", unittestTab[i].name);
         }
-        return -1;
+        return 0;
     }
+
+    CliCommand::exec(ioStream, "info", nullptr, 0);
+
+    ioStream.printf("Running unit tests ...\n\n");
 
     if (strcmp(argv[0], "all") == 0) {
         for (size_t i = 0; unittestTab[i].name != nullptr; i++) {
